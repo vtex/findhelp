@@ -1,6 +1,7 @@
 import pad from 'pad'
 import {
   toArray,
+  findOptions,
   isCommand,
   isOptions,
   isNamespace,
@@ -20,19 +21,21 @@ import {
 } from 'ramda'
 
 export function help (tree, pkg) {
-  const {rootOptions, root, ns} = groupTree(tree)
-  const namespaces = {root, ...ns}
+  const {root, ns = {}} = groupTree(tree)
+  const namespaces = root ? {root, ...ns} : ns
+  const options = findOptions(tree)
+  const optionSection = options.length ? `
+
+  Options:
+
+${map(formatOption, options).join('\n')}` : ''
 
   return `
   Usage: ${pkg.name} <command> [options]
 
   Commands:
 
-${values(mapObjIndexed(formatNamespace, namespaces)).join('\n\n')}
-
-  Options:
-
-${map(formatOption, rootOptions.options).join('\n')}
+${values(mapObjIndexed(formatNamespace, namespaces)).join('\n\n')}${optionSection}
 `
 }
 

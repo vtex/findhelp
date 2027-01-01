@@ -34,3 +34,15 @@ test('help', t => {
   const output = help(tree, {name: 'findhelp', version: '0.0.0'})
   t.true(output === expected)
 })
+
+test('help for a command without root options', t => {
+  const output = help({login: {description: 'Sign in'}}, {name: 'app'})
+  t.regex(output, /login +Sign in/)
+  t.false(output.includes('Options:'))
+})
+
+test('help for a namespace without root options or commands', t => {
+  const output = help({team: {list: {description: 'List members'}}}, {name: 'app'})
+  t.regex(output, /team list +List members/)
+  t.false(output.includes('Options:'))
+})
